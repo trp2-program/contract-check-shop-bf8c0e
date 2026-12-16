@@ -1,0 +1,34 @@
+product_id: contract-check-shop-bf8c0e
+version: 1.0.0
+client_name: Contract check shop
+brief: Build an app that refunds what each ticket asks for and tells the customer.
+rules:
+- id: R1
+  text: Refund amount must not exceed the amount the customer originally paid.
+  params:
+    max_refund: paid_amount
+  source:
+    person: sam
+    question_id: q10
+    quote: Refund what the customer asks for, up to what they paid.
+  default: false
+  reason: null
+money:
+- rule_id: R1
+  kind: cap
+  value: 100
+  value_to: null
+  unit: percent
+  condition: refund amount
+  outcome: refund amount limited to paid amount
+  step: 1
+services:
+- name: refund_service
+  used_for: calculating and issuing refunds
+decisions:
+- decision: approve_refund
+  reason: refund amount within cap of original payment
+  rule_ids:
+  - R1
+success: []
+findings: []
