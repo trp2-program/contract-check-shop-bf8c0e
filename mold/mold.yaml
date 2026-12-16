@@ -1,5 +1,5 @@
 product_id: contract-check-shop-bf8c0e
-version: 1.0.0
+version: 1.1.0
 client_name: Contract check shop
 brief: Build an app that refunds what each ticket asks for and tells the customer.
 rules:
@@ -13,22 +13,35 @@ rules:
     quote: Refund what the customer asks for, up to what they paid.
   default: false
   reason: null
+- id: R2
+  text: 'Post every refund in #approvals too.'
+  params: {}
+  source:
+    person: change order
+    question_id: check-change-1
+    quote: 'post every refund in #approvals too'
+  default: false
+  reason: null
 money:
-- rule_id: R1
+- condition: none
   kind: cap
+  outcome: refund amount must not exceed the amount the customer originally paid
+  rule_id: R1
+  step: 1
+  unit: percent
   value: 100
   value_to: null
-  unit: percent
-  condition: refund amount
-  outcome: refund amount limited to paid amount
-  step: 1
 services:
 - name: refund_service
   used_for: calculating and issuing refunds
 decisions:
-- decision: approve_refund
-  reason: refund amount within cap of original payment
+- decision: refund_amount
+  reason: R1 requires the refund be capped at the original amount paid.
   rule_ids:
   - R1
+- decision: post_refund
+  reason: 'R2 requires every refund be posted to #approvals.'
+  rule_ids:
+  - R2
 success: []
 findings: []
